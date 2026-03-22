@@ -14,8 +14,8 @@ class User:
     salt: str
     id: Optional[int] = None
     fingerprint_template: Optional[bytes] = None
-    created_at: datetime = None
-    updated_at: datetime = None
+    created_at: Optional[datetime] = None
+    updated_at: Optional[datetime] = None
     is_active: bool = True
 
     def __post_init__(self):
@@ -77,7 +77,7 @@ class User:
             fingerprint_template=data.get("fingerprint_template"),
             created_at=created_at,
             updated_at=updated_at,
-            is_active=data.get("is_active", True),
+            is_active=bool(data.get("is_active", True)),
         )
 
     def __repr__(self) -> str:

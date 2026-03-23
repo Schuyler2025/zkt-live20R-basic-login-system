@@ -1,7 +1,15 @@
 """Fingerprint SDK wrapper for the ZKFinger device."""
 
 import time
-from ctypes import cdll, c_void_p, c_int, c_ubyte, pointer, create_string_buffer
+from ctypes import (
+    cdll,
+    c_void_p,
+    c_int,
+    c_ubyte,
+    pointer,
+    POINTER,
+    create_string_buffer,
+)
 from typing import Optional, Tuple, List
 from fingerprint_login.config import (
     SDK_LIBRARY_PATH,
@@ -110,8 +118,8 @@ class FingerprintDevice:
         self.dll.ZKFPM_GetParameters.argtypes = [
             c_void_p,
             c_int,
-            pointer(c_int),
-            pointer(c_int),
+            POINTER(c_int),
+            POINTER(c_int),
         ]
         self.dll.ZKFPM_GetParameters.restype = c_int
 
@@ -190,7 +198,7 @@ class FingerprintDevice:
             c_void_p,
             c_int,
             c_void_p,
-            pointer(c_int),
+            POINTER(c_int),
         ]
         self.dll.ZKFPM_AcquireFingerprint.restype = c_int
 
@@ -322,7 +330,7 @@ class FingerprintDevice:
             c_void_p,
             c_void_p,
             c_void_p,
-            pointer(c_int),
+            POINTER(c_int),
         ]
         self.dll.ZKFPM_DBMerge.restype = c_int
 

@@ -60,6 +60,52 @@ Access the admin panel from the main menu to:
 - Unlock locked accounts
 - Disable/enable user accounts
 
+## GUI Application
+
+The system includes a modern PyQt5-based GUI in addition to the CLI.
+
+### Running the GUI
+
+```bash
+./launch_gui.sh
+```
+
+Or directly:
+
+```bash
+python3 -m fingerprint_login.gui.run_gui
+```
+
+### GUI Features
+
+- **Login Screen**: Username/password with two-factor fingerprint authentication
+- **Registration**: User registration with password strength indicator
+- **Profile View**: Display user info, fingerprint status, account details
+- **Fingerprint Enrollment**: Visual enrollment with progress feedback
+- **Activity Logs**: View and export login attempt history
+- **Admin Panel**: User management (unlock, enable/disable, reset fingerprints)
+
+### GUI Architecture
+
+```
+fingerprint_login/gui/
+├── run_gui.py          # Entry point
+├── styles.py           # QSS styling
+├── worker_thread.py    # Async fingerprint operations
+├── login_dialog.py     # Login screen
+├── register_dialog.py  # Registration
+├── main_window.py      # Main window with sidebar
+├── profile_widget.py   # User profile
+├── fingerprint_dialog.py  # Enrollment
+├── logs_widget.py      # Activity logs
+└── admin_panel.py      # Admin management
+```
+
+### Switching Between CLI and GUI
+
+- CLI: `python3 run.py` or `./launch.sh`
+- GUI: `python3 -m fingerprint_login.gui.run_gui` or `./launch_gui.sh`
+
 ## Project Structure
 
 ```

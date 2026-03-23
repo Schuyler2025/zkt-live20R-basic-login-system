@@ -101,6 +101,7 @@ class RegisterDialog(QDialog):
 
         # Register button
         self.register_button = QPushButton("Register")
+        self.register_button.setMinimumHeight(50)
         self.register_button.clicked.connect(self.on_register)
         layout.addWidget(self.register_button)
 
@@ -111,8 +112,6 @@ class RegisterDialog(QDialog):
         back_layout.addWidget(back_label)
 
         self.back_button = QPushButton("Back to Login")
-        self.back_button.setObjectName("secondary")
-        self.back_button.setFlat(True)
         self.back_button.clicked.connect(self.reject)
         back_layout.addWidget(self.back_button)
         back_layout.addStretch()

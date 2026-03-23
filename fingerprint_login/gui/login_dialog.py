@@ -93,6 +93,7 @@ class LoginDialog(QDialog):
 
         # Login button
         self.login_button = QPushButton("Login")
+        self.login_button.setMinimumHeight(50)
         self.login_button.clicked.connect(self.on_login)
         layout.addWidget(self.login_button)
 
@@ -103,8 +104,6 @@ class LoginDialog(QDialog):
         register_layout.addWidget(register_label)
 
         self.register_button = QPushButton("Register")
-        self.register_button.setObjectName("secondary")
-        self.register_button.setFlat(True)
         self.register_button.clicked.connect(self.on_register)
         register_layout.addWidget(self.register_button)
         register_layout.addStretch()

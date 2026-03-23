@@ -93,17 +93,17 @@ class LoginDialog(QDialog):
 
         # Login button
         self.login_button = QPushButton("Login")
-        self.login_button.setMinimumHeight(50)
         self.login_button.clicked.connect(self.on_login)
         layout.addWidget(self.login_button)
 
-        # Register link
+        # Register link (below login button)
         register_layout = QHBoxLayout()
         register_layout.addStretch()
         register_label = QLabel("Don't have an account?")
         register_layout.addWidget(register_label)
 
         self.register_button = QPushButton("Register")
+        self.register_button.setObjectName("secondary")
         self.register_button.clicked.connect(self.on_register)
         register_layout.addWidget(self.register_button)
         register_layout.addStretch()

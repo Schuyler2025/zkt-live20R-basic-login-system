@@ -101,7 +101,6 @@ class RegisterDialog(QDialog):
 
         # Register button
         self.register_button = QPushButton("Register")
-        self.register_button.setMinimumHeight(50)
         self.register_button.clicked.connect(self.on_register)
         layout.addWidget(self.register_button)
 

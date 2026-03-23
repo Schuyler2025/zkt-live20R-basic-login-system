@@ -34,36 +34,36 @@ def get_application_stylesheet() -> str:
         background-color: #2196F3;
         color: white;
         border: none;
-        border-radius: 6px;
-        padding: 15px 30px;
+        border-radius: 4px;
+        padding: 10px 20px;
         font-weight: bold;
-        font-size: 14px;
-        min-width: 120px;
-        min-height: 45px;
+        font-size: 13px;
+        min-width: 100px;
+        min-height: 35px;
     }
-    
+
     QPushButton:hover {
         background-color: #1976D2;
         color: white;
     }
-    
+
     QPushButton:pressed {
         background-color: #1565C0;
         color: white;
     }
-    
+
     QPushButton:disabled {
         background-color: #BDBDBD;
         color: #424242;
     }
-    
+
     QPushButton#secondary {
         background-color: transparent;
         color: #2196F3;
-        border: 2px solid #2196F3;
-        padding: 12px 24px;
+        border: 1px solid #2196F3;
+        padding: 8px 16px;
     }
-    
+
     QPushButton#secondary:hover {
         background-color: #E3F2FD;
         color: #1976D2;

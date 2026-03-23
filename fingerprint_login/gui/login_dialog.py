@@ -42,13 +42,13 @@ class LoginDialog(QDialog):
 
         self.init_ui()
         self.setWindowTitle("Fingerprint Login System")
-        self.setFixedSize(400, 350)
+        self.setFixedSize(500, 450)
 
     def init_ui(self):
         """Initialize UI components."""
         layout = QVBoxLayout()
-        layout.setSpacing(15)
-        layout.setContentsMargins(40, 40, 40, 40)
+        layout.setSpacing(20)
+        layout.setContentsMargins(50, 50, 50, 50)
 
         # Title
         title = QLabel("Login")
@@ -62,7 +62,7 @@ class LoginDialog(QDialog):
         subtitle.setAlignment(Qt.AlignCenter)
         layout.addWidget(subtitle)
 
-        layout.addSpacing(20)
+        layout.addSpacing(30)
 
         # Username
         username_label = QLabel("Username:")

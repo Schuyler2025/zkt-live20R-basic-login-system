@@ -3,6 +3,7 @@
 import pytest
 import bcrypt
 import os
+import sqlite3
 from datetime import datetime, timedelta
 from unittest.mock import Mock, patch
 from fingerprint_login.auth import AuthManager
@@ -62,7 +63,7 @@ def test_register_duplicate_username(auth_manager):
     """Test registering duplicate username raises error."""
     auth_manager.register_user("testuser", "password123")
 
-    with pytest.raises(Exception):  # sqlite3.IntegrityError
+    with pytest.raises(sqlite3.IntegrityError):
         auth_manager.register_user("testuser", "password456")
 
 

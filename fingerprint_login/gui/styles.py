@@ -35,7 +35,7 @@ def get_application_stylesheet() -> str:
         color: white;
         border: none;
         border-radius: 4px;
-        padding: 10px 20px;
+        padding: 12px 24px;
         font-weight: bold;
         min-width: 100px;
     }
@@ -75,7 +75,7 @@ def get_application_stylesheet() -> str:
     QLineEdit {
         border: 1px solid #e0e0e0;
         border-radius: 4px;
-        padding: 10px;
+        padding: 12px;
         background-color: white;
     }
     

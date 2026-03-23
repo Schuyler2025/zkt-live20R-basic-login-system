@@ -34,8 +34,8 @@ class MainWindow(QMainWindow):
         self.current_user = user
         self.init_ui()
         self.setWindowTitle("Fingerprint Login System")
-        self.setMinimumSize(1000, 700)
-        self.resize(1200, 800)
+        self.setMinimumSize(1200, 800)
+        self.resize(1400, 900)
 
     def init_ui(self):
         """Initialize UI components."""
@@ -80,7 +80,7 @@ class MainWindow(QMainWindow):
         """Create sidebar with navigation buttons."""
         sidebar = QFrame()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(220)
+        sidebar.setFixedWidth(260)
 
         layout = QVBoxLayout()
         layout.setSpacing(5)

@@ -12,6 +12,7 @@ from fingerprint_login.exceptions import (
     TemplateCorruptedError,
     UserNotFoundError,
     InactiveUserError,
+    DeviceBusyError,
 )
 
 
@@ -85,3 +86,10 @@ def test_inactive_user_error():
     with pytest.raises(InactiveUserError) as exc_info:
         raise InactiveUserError("User is inactive")
     assert str(exc_info.value) == "User is inactive"
+
+
+def test_device_busy_error():
+    """Test DeviceBusyError raises correctly."""
+    with pytest.raises(DeviceBusyError) as exc_info:
+        raise DeviceBusyError("Device is busy")
+    assert str(exc_info.value) == "Device is busy"

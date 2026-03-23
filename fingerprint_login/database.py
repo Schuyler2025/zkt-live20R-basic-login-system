@@ -80,13 +80,12 @@ class Database:
         finally:
             conn.close()
 
-    def create_user(self, username: str, password_hash: str, salt: str) -> User:
+    def create_user(self, username: str, password_hash: str) -> User:
         """Create a new user.
 
         Args:
             username: Unique username
             password_hash: Bcrypt hashed password
-            salt: Password salt
 
         Returns:
             Created User object
@@ -100,14 +99,14 @@ class Database:
 
             cursor.execute(
                 "INSERT INTO users (username, password_hash, salt) VALUES (?, ?, ?)",
-                (username, password_hash, salt),
+                (username, password_hash, ""),
             )
 
             user_id = cursor.lastrowid
             conn.commit()
 
             return User(
-                id=user_id, username=username, password_hash=password_hash, salt=salt
+                id=user_id, username=username, password_hash=password_hash, salt=""
             )
         finally:
             conn.close()
@@ -406,6 +405,31 @@ class Database:
 
             cursor.execute(
                 "UPDATE users SET is_active = 1, updated_at = CURRENT_TIMESTAMP WHERE id = ?",
+                (user_id,),
+            )
+
+            conn.commit()
+            success = cursor.rowcount > 0
+
+            return success
+        finally:
+            conn.close()
+
+    def clear_lockouts_for_user(self, user_id: int) -> bool:
+        """Clear active lockouts for a user.
+
+        Args:
+            user_id: User ID
+
+        Returns:
+            True if any lockouts were cleared
+        """
+        conn = self._get_connection()
+        try:
+            cursor = conn.cursor()
+
+            cursor.execute(
+                "DELETE FROM lockouts WHERE user_id = ? AND unlock_time > CURRENT_TIMESTAMP",
                 (user_id,),
             )
 

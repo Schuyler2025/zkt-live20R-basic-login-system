@@ -29,13 +29,13 @@ class RegisterDialog(QDialog):
 
         self.init_ui()
         self.setWindowTitle("Register - Fingerprint Login System")
-        self.setFixedSize(450, 450)
+        self.setFixedSize(550, 600)
 
     def init_ui(self):
         """Initialize UI components."""
         layout = QVBoxLayout()
-        layout.setSpacing(15)
-        layout.setContentsMargins(40, 30, 40, 30)
+        layout.setSpacing(25)
+        layout.setContentsMargins(50, 40, 50, 40)
 
         # Title
         title = QLabel("Create Account")

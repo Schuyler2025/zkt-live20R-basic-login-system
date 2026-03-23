@@ -1,6 +1,7 @@
 """Authentication logic for the fingerprint login system."""
 
 import bcrypt
+import hmac
 from datetime import datetime, timedelta
 from typing import Optional
 from fingerprint_login.database import Database
@@ -86,9 +87,8 @@ class AuthManager:
             )
 
         password_hash = self.hash_password(password)
-        salt = password_hash[:29].decode("utf-8")  # bcrypt salt is first 29 chars
 
-        return self.db.create_user(username, password_hash, salt)
+        return self.db.create_user(username, password_hash)
 
     def check_lockout(self, user_id: int) -> Optional[datetime]:
         """Check if user account is locked.
@@ -126,20 +126,7 @@ class AuthManager:
         Returns:
             True if successful
         """
-        # Clear any active lockouts for this user
-        conn = self.db._get_connection()
-        cursor = conn.cursor()
-
-        cursor.execute(
-            "DELETE FROM lockouts WHERE user_id = ? AND unlock_time > CURRENT_TIMESTAMP",
-            (user_id,),
-        )
-
-        conn.commit()
-        success = cursor.rowcount > 0
-        conn.close()
-
-        return success
+        return self.db.clear_lockouts_for_user(user_id)
 
     def authenticate(
         self, username: str, password: str, ip_address: str = "127.0.0.1"
@@ -240,7 +227,7 @@ class AuthManager:
         # This will be implemented in fingerprint.py
         # For now, we compare the templates directly
         # In real implementation, this would use SDK matching
-        if template == user.fingerprint_template:
+        if hmac.compare_digest(template, user.fingerprint_template):
             return True
 
         raise FingerprintMismatchError("Fingerprint does not match")

@@ -47,20 +47,17 @@ def test_database_initialization(temp_db):
 
 def test_create_user(temp_db):
     """Test creating a new user."""
-    user = temp_db.create_user(
-        username="testuser", password_hash="hashed_password", salt="random_salt"
-    )
+    user = temp_db.create_user(username="testuser", password_hash="hashed_password")
 
     assert user.id is not None
     assert user.username == "testuser"
     assert user.password_hash == "hashed_password"
-    assert user.salt == "random_salt"
 
 
 def test_get_user_by_username(temp_db):
     """Test retrieving user by username."""
     # Create user first
-    temp_db.create_user("testuser", "hash", "salt")
+    temp_db.create_user("testuser", "hash")
 
     # Retrieve user
     user = temp_db.get_user_by_username("testuser")
@@ -78,15 +75,15 @@ def test_get_nonexistent_user(temp_db):
 
 def test_duplicate_username_raises_error(temp_db):
     """Test creating duplicate username raises error."""
-    temp_db.create_user("testuser", "hash1", "salt1")
+    temp_db.create_user("testuser", "hash1")
 
     with pytest.raises(sqlite3.IntegrityError):
-        temp_db.create_user("testuser", "hash2", "salt2")
+        temp_db.create_user("testuser", "hash2")
 
 
 def test_update_user_fingerprint(temp_db):
     """Test updating user's fingerprint template."""
-    user = temp_db.create_user("testuser", "hash", "salt")
+    user = temp_db.create_user("testuser", "hash")
 
     template = b"fingerprint_template_data"
     success = temp_db.update_user_fingerprint(user.id, template)
@@ -100,7 +97,7 @@ def test_update_user_fingerprint(temp_db):
 
 def test_log_login_attempt(temp_db):
     """Test logging login attempts."""
-    user = temp_db.create_user("testuser", "hash", "salt")
+    user = temp_db.create_user("testuser", "hash")
 
     temp_db.log_login_attempt(
         user_id=user.id, success=True, ip_address="127.0.0.1", failure_reason=None
@@ -115,7 +112,7 @@ def test_log_login_attempt(temp_db):
 
 def test_get_failed_attempts_count(temp_db):
     """Test counting recent failed attempts."""
-    user = temp_db.create_user("testuser", "hash", "salt")
+    user = temp_db.create_user("testuser", "hash")
 
     # Log 3 failed attempts
     for _ in range(3):
@@ -127,7 +124,7 @@ def test_get_failed_attempts_count(temp_db):
 
 def test_lockout_operations(temp_db):
     """Test lockout creation and checking."""
-    user = temp_db.create_user("testuser", "hash", "salt")
+    user = temp_db.create_user("testuser", "hash")
 
     # Initially not locked
     assert temp_db.is_user_locked(user.id) is False
@@ -147,7 +144,7 @@ def test_lockout_operations(temp_db):
 
 def test_clear_expired_lockouts(temp_db):
     """Test clearing expired lockouts."""
-    user = temp_db.create_user("testuser", "hash", "salt")
+    user = temp_db.create_user("testuser", "hash")
 
     # Create expired lockout
     past_time = datetime.now() - timedelta(minutes=1)
@@ -162,8 +159,8 @@ def test_clear_expired_lockouts(temp_db):
 
 def test_get_all_users(temp_db):
     """Test retrieving all users."""
-    temp_db.create_user("user1", "hash1", "salt1")
-    temp_db.create_user("user2", "hash2", "salt2")
+    temp_db.create_user("user1", "hash1")
+    temp_db.create_user("user2", "hash2")
 
     users = temp_db.get_all_users()
     assert len(users) == 2
@@ -171,7 +168,7 @@ def test_get_all_users(temp_db):
 
 def test_disable_enable_user(temp_db):
     """Test disabling and enabling user."""
-    user = temp_db.create_user("testuser", "hash", "salt")
+    user = temp_db.create_user("testuser", "hash")
 
     # Disable
     assert temp_db.disable_user(user.id) is True
@@ -182,3 +179,16 @@ def test_disable_enable_user(temp_db):
     assert temp_db.enable_user(user.id) is True
     enabled_user = temp_db.get_user_by_username("testuser")
     assert enabled_user.is_active is True
+
+
+def test_update_user_fingerprint_invalid_user(temp_db):
+    """Test updating fingerprint for non-existent user returns False."""
+    result = temp_db.update_user_fingerprint(99999, b"template")
+    assert result is False
+
+
+def test_get_failed_attempts_count_zero(temp_db):
+    """Test failed attempts count returns 0 for new user."""
+    user = temp_db.create_user("testuser", "hash")
+    count = temp_db.get_failed_attempts_count(user.id, minutes=60)
+    assert count == 0

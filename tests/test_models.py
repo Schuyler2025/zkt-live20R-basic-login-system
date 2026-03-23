@@ -66,3 +66,41 @@ def test_user_repr():
     user = User(id=1, username="testuser", password_hash="h", salt="s")
     assert "testuser" in repr(user)
     assert "1" in repr(user)
+
+
+def test_user_to_dict_insecure():
+    """Test to_dict with secure=False includes sensitive data."""
+    user = User(
+        id=1,
+        username="testuser",
+        password_hash="hashed",
+        salt="salt",
+        fingerprint_template=b"template",
+        is_active=True,
+    )
+    user_dict = user.to_dict(secure=False)
+    assert user_dict["password_hash"] == "hashed"
+    assert user_dict["salt"] == "salt"
+    assert user_dict["fingerprint_template"] == b"template"
+
+
+def test_user_from_dict_with_datetime_strings():
+    """Test from_dict parses datetime strings correctly."""
+    from datetime import datetime
+
+    created = datetime.now()
+    updated = datetime.now()
+
+    data = {
+        "id": 1,
+        "username": "testuser",
+        "password_hash": "hashed",
+        "salt": "salt",
+        "fingerprint_template": None,
+        "is_active": True,
+        "created_at": created.isoformat(),
+        "updated_at": updated.isoformat(),
+    }
+    user = User.from_dict(data)
+    assert isinstance(user.created_at, datetime)
+    assert isinstance(user.updated_at, datetime)

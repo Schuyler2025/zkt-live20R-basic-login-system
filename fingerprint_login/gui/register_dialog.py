@@ -29,7 +29,7 @@ class RegisterDialog(QDialog):
 
         self.init_ui()
         self.setWindowTitle("Register - Fingerprint Login System")
-        self.setFixedSize(550, 600)
+        self.setFixedSize(600, 650)
 
     def init_ui(self):
         """Initialize UI components."""
@@ -56,7 +56,8 @@ class RegisterDialog(QDialog):
         layout.addWidget(username_label)
 
         self.username_input = QLineEdit()
-        self.username_input.setPlaceholderText("Choose a username")
+        self.username_input.setPlaceholderText("Username")
+        self.username_input.setMinimumWidth(350)
         layout.addWidget(self.username_input)
 
         # Password
@@ -64,7 +65,8 @@ class RegisterDialog(QDialog):
         layout.addWidget(password_label)
 
         self.password_input = QLineEdit()
-        self.password_input.setPlaceholderText("Create a password (min 8 characters)")
+        self.password_input.setPlaceholderText("Password (min 8 chars)")
+        self.password_input.setMinimumWidth(350)
         self.password_input.setEchoMode(QLineEdit.Password)
         self.password_input.textChanged.connect(self.check_password_strength)
         layout.addWidget(self.password_input)
@@ -84,7 +86,8 @@ class RegisterDialog(QDialog):
         layout.addWidget(confirm_label)
 
         self.confirm_input = QLineEdit()
-        self.confirm_input.setPlaceholderText("Confirm your password")
+        self.confirm_input.setPlaceholderText("Confirm password")
+        self.confirm_input.setMinimumWidth(350)
         self.confirm_input.setEchoMode(QLineEdit.Password)
         layout.addWidget(self.confirm_input)
 

@@ -42,7 +42,7 @@ class LoginDialog(QDialog):
 
         self.init_ui()
         self.setWindowTitle("Fingerprint Login System")
-        self.setFixedSize(500, 450)
+        self.setFixedSize(550, 500)
 
     def init_ui(self):
         """Initialize UI components."""
@@ -69,7 +69,8 @@ class LoginDialog(QDialog):
         layout.addWidget(username_label)
 
         self.username_input = QLineEdit()
-        self.username_input.setPlaceholderText("Enter username")
+        self.username_input.setPlaceholderText("Username")
+        self.username_input.setMinimumWidth(300)
         layout.addWidget(self.username_input)
 
         # Password
@@ -77,7 +78,8 @@ class LoginDialog(QDialog):
         layout.addWidget(password_label)
 
         self.password_input = QLineEdit()
-        self.password_input.setPlaceholderText("Enter password")
+        self.password_input.setPlaceholderText("Password")
+        self.password_input.setMinimumWidth(300)
         self.password_input.setEchoMode(QLineEdit.Password)
         layout.addWidget(self.password_input)
 

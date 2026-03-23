@@ -75,8 +75,9 @@ def get_application_stylesheet() -> str:
     QLineEdit {
         border: 1px solid #e0e0e0;
         border-radius: 4px;
-        padding: 12px;
+        padding: 15px;
         background-color: white;
+        min-width: 200px;
     }
     
     QLineEdit:focus {

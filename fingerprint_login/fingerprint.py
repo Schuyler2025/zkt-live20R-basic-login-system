@@ -48,6 +48,16 @@ class FingerprintDevice:
         except OSError as e:
             raise DeviceInitError(f"Failed to load SDK library: {e}")
 
+        # Set up argtypes and restype for SDK functions
+        self.dll.ZKFPM_Init.argtypes = []
+        self.dll.ZKFPM_Init.restype = c_int
+
+        self.dll.ZKFPM_Terminate.argtypes = []
+        self.dll.ZKFPM_Terminate.restype = None
+
+        self.dll.ZKFPM_GetDeviceCount.argtypes = []
+        self.dll.ZKFPM_GetDeviceCount.restype = c_int
+
         ret = self.dll.ZKFPM_Init()
         if ret != 0:
             raise DeviceInitError(f"SDK initialization failed with code: {ret}")
@@ -85,6 +95,7 @@ class FingerprintDevice:
         if device_index >= device_count:
             raise DeviceNotFoundError(f"Device index {device_index} not found")
 
+        self.dll.ZKFPM_OpenDevice.argtypes = [c_int]
         self.dll.ZKFPM_OpenDevice.restype = c_void_p
         self.device_handle = self.dll.ZKFPM_OpenDevice(device_index)
 
@@ -96,23 +107,35 @@ class FingerprintDevice:
 
     def _get_device_parameters(self) -> None:
         """Get device image dimensions."""
+        self.dll.ZKFPM_GetParameters.argtypes = [
+            c_void_p,
+            c_int,
+            pointer(c_int),
+            pointer(c_int),
+        ]
+        self.dll.ZKFPM_GetParameters.restype = c_int
+
         width = c_int(0)
         height = c_int(0)
         size = c_int(4)
 
-        self.dll.ZKFPM_GetParameters(
+        ret = self.dll.ZKFPM_GetParameters(
             c_void_p(self.device_handle),
             1,  # Width parameter
             pointer(width),
             pointer(size),
         )
+        if ret != 0:
+            raise DeviceInitError(f"Failed to get device width parameter: {ret}")
 
-        self.dll.ZKFPM_GetParameters(
+        ret = self.dll.ZKFPM_GetParameters(
             c_void_p(self.device_handle),
             2,  # Height parameter
             pointer(height),
             pointer(size),
         )
+        if ret != 0:
+            raise DeviceInitError(f"Failed to get device height parameter: {ret}")
 
         self.width = width.value
         self.height = height.value
@@ -120,6 +143,8 @@ class FingerprintDevice:
     def close_device(self) -> None:
         """Close fingerprint device."""
         if self.device_handle and self.dll:
+            self.dll.ZKFPM_CloseDevice.argtypes = [c_void_p]
+            self.dll.ZKFPM_CloseDevice.restype = None
             self.dll.ZKFPM_CloseDevice(c_void_p(self.device_handle))
             self.device_handle = None
 
@@ -128,6 +153,7 @@ class FingerprintDevice:
         if not self.dll:
             raise DeviceInitError("SDK not initialized")
 
+        self.dll.ZKFPM_DBInit.argtypes = []
         self.dll.ZKFPM_DBInit.restype = c_void_p
         self.db_handle = self.dll.ZKFPM_DBInit()
 
@@ -137,6 +163,8 @@ class FingerprintDevice:
     def close_database(self) -> None:
         """Close fingerprint database."""
         if self.db_handle and self.dll:
+            self.dll.ZKFPM_DBFree.argtypes = [c_void_p]
+            self.dll.ZKFPM_DBFree.restype = None
             self.dll.ZKFPM_DBFree(c_void_p(self.db_handle))
             self.db_handle = None
 
@@ -156,6 +184,15 @@ class FingerprintDevice:
         """
         if not self.device_handle:
             raise DeviceInitError("Device not opened")
+
+        self.dll.ZKFPM_AcquireFingerprint.argtypes = [
+            c_void_p,
+            c_void_p,
+            c_int,
+            c_void_p,
+            pointer(c_int),
+        ]
+        self.dll.ZKFPM_AcquireFingerprint.restype = c_int
 
         fptemplate = (c_ubyte * FINGERPRINT_TEMPLATE_SIZE)()
         size = c_int(FINGERPRINT_TEMPLATE_SIZE)
@@ -194,9 +231,16 @@ class FingerprintDevice:
         if not self.db_handle:
             raise DeviceInitError("Database not initialized")
 
-        # Convert bytes to ctypes arrays
-        t1 = (c_ubyte * len(template1)).from_buffer_copy(template1)
-        t2 = (c_ubyte * len(template2)).from_buffer_copy(template2)
+        self.dll.ZKFPM_DBMatch.argtypes = [c_void_p, c_void_p, c_int, c_void_p, c_int]
+        self.dll.ZKFPM_DBMatch.restype = c_int
+
+        # Convert bytes to ctypes arrays by creating array and copying data
+        t1 = (c_ubyte * len(template1))()
+        t2 = (c_ubyte * len(template2))()
+        for i, b in enumerate(template1):
+            t1[i] = b
+        for i, b in enumerate(template2):
+            t2[i] = b
 
         # Match templates
         score = self.dll.ZKFPM_DBMatch(
@@ -272,12 +316,29 @@ class FingerprintDevice:
         if not self.db_handle:
             raise DeviceInitError("Database not initialized")
 
+        self.dll.ZKFPM_DBMerge.argtypes = [
+            c_void_p,
+            c_void_p,
+            c_void_p,
+            c_void_p,
+            c_void_p,
+            pointer(c_int),
+        ]
+        self.dll.ZKFPM_DBMerge.restype = c_int
+
         reg_template = (c_ubyte * FINGERPRINT_TEMPLATE_SIZE)()
         cb_reg_template = c_int(FINGERPRINT_TEMPLATE_SIZE)
 
-        t1 = (c_ubyte * len(template1)).from_buffer_copy(template1)
-        t2 = (c_ubyte * len(template2)).from_buffer_copy(template2)
-        t3 = (c_ubyte * len(template3)).from_buffer_copy(template3)
+        # Convert bytes to ctypes arrays by creating array and copying data
+        t1 = (c_ubyte * len(template1))()
+        t2 = (c_ubyte * len(template2))()
+        t3 = (c_ubyte * len(template3))()
+        for i, b in enumerate(template1):
+            t1[i] = b
+        for i, b in enumerate(template2):
+            t2[i] = b
+        for i, b in enumerate(template3):
+            t3[i] = b
 
         ret = self.dll.ZKFPM_DBMerge(
             c_void_p(self.db_handle), t1, t2, t3, reg_template, pointer(cb_reg_template)
@@ -320,3 +381,4 @@ class FingerprintDevice:
         if self.dll and self.initialized:
             self.dll.ZKFPM_Terminate()
             self.initialized = False
+            self.dll = None

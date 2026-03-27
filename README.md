@@ -1,179 +1,201 @@
 # Fingerprint Login System
 
-A Python-based two-factor authentication system combining password verification with fingerprint recognition using the ZKFinger SDK.
+[English](./README.md) | [中文](./README.zh-CN.md)
+
+A Python authentication system that combines password verification with fingerprint-based second-factor authentication using the ZKTeco ZKFinger SDK.
+
+This repository includes:
+
+- a CLI application for registration, login, and admin operations
+- a PyQt5 GUI for login, registration, fingerprint enrollment, logs, and profile management
+- SQLite-backed storage for users and audit history
 
 ## Features
 
-- Two-factor authentication (password + fingerprint)
-- Account lockout after 5 failed attempts (30-minute duration)
-- SQLite database for user storage
-- CLI interface with admin panel
+- Password + fingerprint two-factor authentication
+- User registration with password validation
+- Account lockout after repeated failed logins
 - Fingerprint enrollment and verification
-- Comprehensive audit logging
+- Admin operations for user management
+- Audit logging of authentication activity
+- CLI and desktop GUI interfaces
+
+## Tech Stack
+
+- Python 3.12
+- SQLite
+- PyQt5
+- bcrypt
+- ZKTeco ZKFinger SDK
 
 ## Requirements
 
-- Python 3.8+
-- ZKFinger fingerprint scanner device
-- Linux operating system (Ubuntu 20.04+ recommended)
-- Root/sudo access for fingerprint device
+- Linux machine
+- Python 3.12 or compatible Python 3.x environment
+- A supported ZKFinger-compatible fingerprint device
+- The vendor ZKFinger SDK libraries installed locally
+- Sufficient device access permissions for the fingerprint scanner
+
+## Important Note About the SDK
+
+The ZKFinger SDK is a third-party vendor dependency and is not included in this public repository.
+
+Before running the application, you need to obtain the SDK from the hardware vendor and place its Linux libraries on your machine. The application expects the SDK shared libraries to be available through `LD_LIBRARY_PATH`, or through your own local configuration.
+
+The example launcher scripts in this repository assume a local SDK path and may need to be edited for your system.
 
 ## Installation
 
-1. Clone or download the repository:
+1. Clone the repository:
+
 ```bash
-cd /home/schuyler/code
+git clone https://github.com/<your-username>/<your-repo>.git
+cd <your-repo>
 ```
 
-2. Install Python dependencies:
+2. Create a virtual environment:
+
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+3. Install Python dependencies:
+
 ```bash
 pip install -r requirements.txt
 ```
 
-3. Ensure fingerprint device is connected and udev rules are configured
+4. Configure the ZKFinger SDK library path.
 
-4. Run the application:
+Example:
+
+```bash
+export LD_LIBRARY_PATH=/path/to/ZKFingerSDK/libs:$LD_LIBRARY_PATH
+```
+
+5. Connect the fingerprint device and ensure any required udev rules or device permissions are configured on your system.
+
+## Running the Application
+
+### CLI
+
+Run the CLI directly:
+
 ```bash
 python run.py
 ```
 
-## Usage
+Or:
 
-### First Run
+```bash
+python -m fingerprint_login.main
+```
 
-1. Start the application: `python run.py`
-2. Select "Register" to create an admin user
+### GUI
+
+Run the GUI directly:
+
+```bash
+python -m fingerprint_login.gui.run_gui
+```
+
+### Launcher Scripts
+
+This repository also includes:
+
+- `launch.sh`
+- `launch_gui.sh`
+
+These scripts are convenience wrappers for a local development machine. Review and adjust the SDK path inside them before using them on another system.
+
+## First-Time Usage
+
+1. Start the CLI or GUI
+2. Register a user account
 3. Enroll a fingerprint when prompted
-4. Login with your credentials
-
-### Regular Login
-
-1. Select "Login" from main menu
-2. Enter username and password
-3. Scan your fingerprint when prompted
-4. Access granted!
-
-### Admin Operations
-
-Access the admin panel from the main menu to:
-- List all users
-- Unlock locked accounts
-- Disable/enable user accounts
-
-## GUI Application
-
-The system includes a modern PyQt5-based GUI in addition to the CLI.
-
-### Running the GUI
-
-```bash
-./launch_gui.sh
-```
-
-Or directly:
-
-```bash
-python3 -m fingerprint_login.gui.run_gui
-```
-
-### GUI Features
-
-- **Login Screen**: Username/password with two-factor fingerprint authentication
-- **Registration**: User registration with password strength indicator
-- **Profile View**: Display user info, fingerprint status, account details
-- **Fingerprint Enrollment**: Visual enrollment with progress feedback
-- **Activity Logs**: View and export login attempt history
-- **Admin Panel**: User management (unlock, enable/disable, reset fingerprints)
-
-### GUI Architecture
-
-```
-fingerprint_login/gui/
-├── run_gui.py          # Entry point
-├── styles.py           # QSS styling
-├── worker_thread.py    # Async fingerprint operations
-├── login_dialog.py     # Login screen
-├── register_dialog.py  # Registration
-├── main_window.py      # Main window with sidebar
-├── profile_widget.py   # User profile
-├── fingerprint_dialog.py  # Enrollment
-├── logs_widget.py      # Activity logs
-└── admin_panel.py      # Admin management
-```
-
-### Switching Between CLI and GUI
-
-- CLI: `python3 run.py` or `./launch.sh`
-- GUI: `python3 -m fingerprint_login.gui.run_gui` or `./launch_gui.sh`
+4. Log in with your username, password, and fingerprint
 
 ## Project Structure
 
-```
+```text
 fingerprint_login/
-├── __init__.py          # Package initialization
-├── config.py            # Configuration constants
-├── exceptions.py        # Custom exceptions
-├── models.py            # Data models (User)
-├── database.py          # Database operations
-├── auth.py              # Authentication logic
-├── fingerprint.py       # SDK wrapper
-└── main.py              # CLI interface
+├── __init__.py
+├── auth.py
+├── config.py
+├── database.py
+├── exceptions.py
+├── fingerprint.py
+├── main.py
+├── models.py
+└── gui/
+    ├── admin_panel.py
+    ├── fingerprint_dialog.py
+    ├── login_dialog.py
+    ├── logs_widget.py
+    ├── main_window.py
+    ├── profile_widget.py
+    ├── register_dialog.py
+    ├── run_gui.py
+    ├── styles.py
+    └── worker_thread.py
 
 tests/
-├── __init__.py
-├── test_exceptions.py   # Exception tests
-├── test_models.py       # User model tests
-├── test_database.py     # Database tests
-├── test_auth.py         # Authentication tests
-├── test_fingerprint.py  # Fingerprint SDK tests
-└── test_integration.py  # Integration tests
-
-run.py                   # Application entry point
-requirements.txt         # Python dependencies
+├── test_auth.py
+├── test_database.py
+├── test_exceptions.py
+├── test_fingerprint.py
+├── test_integration.py
+└── test_models.py
 ```
 
 ## Testing
 
-Run all tests:
+Run the test suite:
+
 ```bash
 python -m pytest tests/ -v
 ```
 
-Run specific test file:
+Run the GUI regression test added for recent UI fixes:
+
 ```bash
-python -m pytest tests/test_auth.py -v
+python -m unittest fingerprint_login.tests.test_register_dialog
 ```
-
-Run with coverage:
-```bash
-python -m pytest tests/ -v --cov=fingerprint_login
-```
-
-## Security Features
-
-- Bcrypt password hashing with unique salt
-- Fingerprint templates stored as irreversible binary data
-- Account lockout prevents brute force attacks
-- Generic error messages prevent information leakage
-- All authentication attempts logged
 
 ## Configuration
 
-Edit `fingerprint_login/config.py` to customize:
+Key settings live in `fingerprint_login/config.py`.
 
-| Setting | Default | Description |
-|---------|---------|-------------|
-| `MAX_LOGIN_ATTEMPTS` | 5 | Failed attempts before lockout |
-| `LOCKOUT_DURATION_MINUTES` | 30 | Lockout duration in minutes |
-| `MIN_PASSWORD_LENGTH` | 8 | Minimum password length |
-| `DATABASE_PATH` | `auth_system.db` | Database file location |
-| `BCRYPT_ROUNDS` | 12 | Password hashing strength |
-| `FINGERPRINT_CAPTURE_TIMEOUT` | 30 | Fingerprint scan timeout (seconds) |
+Notable options include:
+
+- maximum login attempts
+- lockout duration
+- minimum password length
+- database path
+- bcrypt cost
+- fingerprint capture timeout
 
 Environment variables:
-- `AUTH_DB_PATH` - Override database path
-- `ZKFP_SDK_PATH` - Override SDK library path
+
+- `AUTH_DB_PATH`: override the SQLite database path
+- `ZKFP_SDK_PATH`: override the SDK library location if your runtime code supports it
+
+## Security Notes
+
+- Passwords are hashed with bcrypt
+- Fingerprint data is stored as templates, not raw images
+- Generic authentication errors reduce information leakage
+- Account lockout reduces brute-force risk
+- Authentication activity is logged for audit purposes
+
+## Limitations
+
+- Hardware-dependent: requires a compatible fingerprint scanner
+- Linux-focused setup
+- Third-party SDK installation is manual
+- Device permissions and SDK paths vary by machine
 
 ## License
 
-This project is for educational and development purposes.
+This project is provided for educational and development purposes. Review the ZKFinger SDK license separately before redistributing or packaging vendor components.

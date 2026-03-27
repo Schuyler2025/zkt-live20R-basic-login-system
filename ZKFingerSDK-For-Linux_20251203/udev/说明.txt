@@ -1,4 +1,0 @@
-1、将规则文件上传至 /etc/udev/rules.d
-2、执行 sudo service udev reload
-3、执行 sudo service udev restart
-4、如果未生效，尝试拔插USB或者重启系统

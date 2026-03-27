@@ -8,6 +8,8 @@ from PyQt5.QtWidgets import (
     QLineEdit,
     QPushButton,
     QMessageBox,
+    QWidget,
+    QSizePolicy,
 )
 from PyQt5.QtCore import Qt
 from fingerprint_login.database import Database
@@ -29,13 +31,13 @@ class RegisterDialog(QDialog):
 
         self.init_ui()
         self.setWindowTitle("Register - Fingerprint Login System")
-        self.setFixedSize(600, 650)
+        self.setFixedSize(600, 700)
 
     def init_ui(self):
         """Initialize UI components."""
         layout = QVBoxLayout()
-        layout.setSpacing(25)
-        layout.setContentsMargins(50, 40, 50, 40)
+        layout.setSpacing(24)
+        layout.setContentsMargins(60, 60, 60, 60)
 
         # Title
         title = QLabel("Create Account")
@@ -49,15 +51,16 @@ class RegisterDialog(QDialog):
         subtitle.setAlignment(Qt.AlignCenter)
         layout.addWidget(subtitle)
 
-        layout.addSpacing(20)
+        layout.addSpacing(40)
 
         # Username
         username_label = QLabel("Username:")
         layout.addWidget(username_label)
 
         self.username_input = QLineEdit()
-        self.username_input.setPlaceholderText("Username")
-        self.username_input.setMinimumWidth(350)
+        self.username_input.setPlaceholderText("Enter your username")
+        self.username_input.setMinimumWidth(400)
+        self.username_input.setStyleSheet("padding: 0px 15px; height: 50px; font-size: 14px;")
         layout.addWidget(self.username_input)
 
         # Password
@@ -66,13 +69,15 @@ class RegisterDialog(QDialog):
 
         self.password_input = QLineEdit()
         self.password_input.setPlaceholderText("Password (min 8 chars)")
-        self.password_input.setMinimumWidth(350)
+        self.password_input.setMinimumWidth(400)
         self.password_input.setEchoMode(QLineEdit.Password)
+        self.password_input.setStyleSheet("padding: 0px 15px; height: 50px; font-size: 14px;")
         self.password_input.textChanged.connect(self.check_password_strength)
         layout.addWidget(self.password_input)
 
         # Password strength indicator
         strength_layout = QHBoxLayout()
+        strength_layout.setSpacing(8)
         self.strength_label = QLabel("Password strength: ")
         self.strength_value = QLabel("Enter password")
         self.strength_value.setStyleSheet("color: #666666;")
@@ -87,8 +92,9 @@ class RegisterDialog(QDialog):
 
         self.confirm_input = QLineEdit()
         self.confirm_input.setPlaceholderText("Confirm password")
-        self.confirm_input.setMinimumWidth(350)
+        self.confirm_input.setMinimumWidth(400)
         self.confirm_input.setEchoMode(QLineEdit.Password)
+        self.confirm_input.setStyleSheet("padding: 0px 15px; height: 50px; font-size: 14px;")
         layout.addWidget(self.confirm_input)
 
         # Error label
@@ -97,25 +103,54 @@ class RegisterDialog(QDialog):
         self.error_label.setAlignment(Qt.AlignCenter)
         layout.addWidget(self.error_label)
 
-        layout.addSpacing(10)
+        layout.addSpacing(20)
 
         # Register button
         self.register_button = QPushButton("Register")
         self.register_button.clicked.connect(self.on_register)
         layout.addWidget(self.register_button)
 
-        # Back to login link
-        back_layout = QHBoxLayout()
-        back_layout.addStretch()
+        layout.addSpacing(30)
+
+        # Back to login link container
+        back_container = QWidget()
+        back_container.setMinimumWidth(400)
+        back_container_layout = QHBoxLayout(back_container)
+        back_container_layout.setAlignment(Qt.AlignCenter)
+        back_container_layout.setSpacing(12)
+        back_container_layout.setContentsMargins(0, 0, 0, 0)
+        
         back_label = QLabel("Already have an account?")
-        back_layout.addWidget(back_label)
+        back_label.setAlignment(Qt.AlignVCenter | Qt.AlignRight)
+        back_container_layout.addWidget(back_label)
 
         self.back_button = QPushButton("Back to Login")
+        self.back_button.setObjectName("register_link")
         self.back_button.clicked.connect(self.reject)
-        back_layout.addWidget(self.back_button)
-        back_layout.addStretch()
+        self.back_button.setFlat(True)
+        self.back_button.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
+        self.back_button.setStyleSheet(
+            """
+            QPushButton#register_link {
+                background-color: transparent;
+                color: #2196F3;
+                border: none;
+                padding: 0;
+                margin: 0;
+                min-width: 0;
+                min-height: 0;
+                font-weight: normal;
+                text-decoration: underline;
+            }
+            QPushButton#register_link:hover {
+                background-color: transparent;
+                color: #1976D2;
+            }
+            """
+        )
+        back_container_layout.addWidget(self.back_button)
 
-        layout.addLayout(back_layout)
+        layout.addWidget(back_container)
         layout.addStretch()
 
         self.setLayout(layout)

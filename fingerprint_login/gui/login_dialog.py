@@ -42,7 +42,7 @@ class LoginDialog(QDialog):
 
         self.init_ui()
         self.setWindowTitle("Fingerprint Login System")
-        self.setFixedSize(550, 500)
+        self.setFixedSize(550, 550)
 
     def init_ui(self):
         """Initialize UI components."""
@@ -69,8 +69,11 @@ class LoginDialog(QDialog):
         layout.addWidget(username_label)
 
         self.username_input = QLineEdit()
+        self.username_input.setObjectName("login_input")
         self.username_input.setPlaceholderText("Username")
-        self.username_input.setMinimumWidth(300)
+        self.username_input.setMinimumWidth(350)
+        self.username_input.setMaximumWidth(400)
+        self.username_input.setMinimumHeight(44)
         layout.addWidget(self.username_input)
 
         # Password
@@ -78,8 +81,11 @@ class LoginDialog(QDialog):
         layout.addWidget(password_label)
 
         self.password_input = QLineEdit()
+        self.password_input.setObjectName("login_input")
         self.password_input.setPlaceholderText("Password")
-        self.password_input.setMinimumWidth(300)
+        self.password_input.setMinimumWidth(350)
+        self.password_input.setMaximumWidth(400)
+        self.password_input.setMinimumHeight(44)
         self.password_input.setEchoMode(QLineEdit.Password)
         layout.addWidget(self.password_input)
 
@@ -98,15 +104,14 @@ class LoginDialog(QDialog):
 
         # Register link (below login button)
         register_layout = QHBoxLayout()
-        register_layout.addStretch()
+        register_layout.setAlignment(Qt.AlignCenter)
         register_label = QLabel("Don't have an account?")
         register_layout.addWidget(register_label)
 
         self.register_button = QPushButton("Register")
-        self.register_button.setObjectName("secondary")
+        self.register_button.setObjectName("link")
         self.register_button.clicked.connect(self.on_register)
         register_layout.addWidget(self.register_button)
-        register_layout.addStretch()
 
         layout.addLayout(register_layout)
         layout.addStretch()

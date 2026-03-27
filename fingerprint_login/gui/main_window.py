@@ -54,7 +54,7 @@ class MainWindow(QMainWindow):
 
         # Content area
         self.content_stack = QStackedWidget()
-        self.content_stack.setStyleSheet("background-color: #f5f5f5;")
+        self.content_stack.setStyleSheet("background-color: #f8f9fa;")
 
         # Create content widgets
         self.profile_widget = ProfileWidget(self.current_user)

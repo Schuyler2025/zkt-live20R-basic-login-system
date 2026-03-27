@@ -69,6 +69,20 @@ def get_application_stylesheet() -> str:
         color: #1976D2;
     }
     
+    QPushButton#link {
+        background-color: transparent;
+        color: #2196F3;
+        border: none;
+        padding: 0;
+        font-weight: normal;
+        text-decoration: underline;
+    }
+    
+    QPushButton#link:hover {
+        color: #1976D2;
+        background-color: transparent;
+    }
+    
     QPushButton#danger {
         background-color: #f44336;
     }
@@ -81,9 +95,10 @@ def get_application_stylesheet() -> str:
     QLineEdit {
         border: 1px solid #e0e0e0;
         border-radius: 4px;
-        padding: 15px;
+        padding: 10px 15px;
         background-color: white;
-        min-width: 200px;
+        min-width: 350px;
+        font-size: 13px;
     }
     
     QLineEdit:focus {
@@ -92,6 +107,19 @@ def get_application_stylesheet() -> str:
     
     QLineEdit:error {
         border: 2px solid #f44336;
+    }
+    
+    QLineEdit#register_input {
+        padding: 10px 15px;
+        height: 50px;
+        font-size: 14px;
+        min-width: 400px;
+    }
+
+    QLineEdit#login_input {
+        padding: 0 15px;
+        min-height: 44px;
+        font-size: 13px;
     }
     
     /* Labels */
